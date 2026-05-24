@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#4f46e5">
+  <title>🎯 Nordstar Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+      min-height: 100vh;
+      padding: 16px;
+      color: #1f2937;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    
+    /* HEADER */
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 28px; color: #312e81; margin-bottom: 4px; }
+    .header p { color: #6b7280; font-size: 14px; }
+    .date { color: #4b5563; font-size: 13px; margin-top: 8px; }
+    
+    /* SCOR PONDERAT */
+    .score-card {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+    }
+    .score-card.level-5 { background: linear-gradient(135deg, #ef4444, #f97316); }
+    .score-card.level-4 { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .score-card.level-3 { background: linear-gradient(135deg, #10b981, #059669); }
+    .score-card.level-2 { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+    .score-card.level-1 { background: linear-gradient(135deg, #6b7280, #4b5563); }
+    
+    .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .score-label { font-size: 11px; text-transform: uppercase; opacity: 0.9; letter-spacing: 1px; }
+    .score-value { font-size: 48px; font-weight: bold; line-height: 1; margin-top: 4px; }
+    .score-target { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+    .score-emoji { font-size: 60px; }
+    .progress-bar { background: rgba(255,255,255,0.2); border-radius: 999px; height: 12px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { background: white; height: 100%; transition: width 0.5s; }
+    .score-footer { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; }
+    .score-footer .level-text { font-weight: 600; }
+    
+    /* STATS GRID */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .stat-label { font-size: 10px; text-transform: uppercase; color: #f97316; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .stat-label.purple { color: #8b5cf6; }
+    .stat-value { font-size: 28px; font-weight: bold; color: #1f2937; }
+    .stat-sub { font-size: 11px; color: #6b7280; }
+    .stat-extra { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+    
+    /* METRIC CARD */
+    .metrics-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .section-title { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 16px; }
+    
+    .metric { margin-bottom: 20px; }
+    .metric-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .metric-name { font-weight: 600; color: #374151; font-size: 14px; }
+    .metric-info { font-size: 11px; color: #9ca3af; }
+    
+    .metric-control {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 10px;
+    }
+    .metric-control.blue { background: #eff6ff; }
+    .metric-control.purple { background: #faf5ff; }
+    .metric-control.green { background: #f0fdf4; }
+    
+    .btn-circle {
+      width: 40px; height: 40px;
+      border: none; border-radius: 8px;
+      color: white; font-size: 20px; font-weight: bold;
+      cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.1s;
+    }
+    .btn-circle:active { transform: scale(0.95); }
+    .btn-circle.blue { background: #3b82f6; }
+    .btn-circle.purple { background: #8b5cf6; }
+    .btn-circle.green { background: #10b981; }
+    
+    .metric-value { flex: 1; text-align: center; }
+    .metric-num { font-size: 30px; font-weight: bold; line-height: 1; }
+    .metric-num.blue { color: #3b82f6; }
+    .metric-num.purple { color: #8b5cf6; }
+    .metric-num.green { color: #10b981; }
+    .metric-progress { background: rgba(0,0,0,0.1); border-radius: 999px; height: 6px; margin-top: 8px; overflow: hidden; }
+    .metric-progress-fill { height: 100%; transition: width 0.3s; }
+    .metric-progress-fill.blue { background: #3b82f6; }
+    .metric-progress-fill.purple { background: #8b5cf6; }
+    .metric-progress-fill.green { background: #10b981; }
+    .metric-detail { font-size: 11px; color: #6b7280; margin-top: 4px; }
+    
+    /* SAVE BUTTON */
+    .save-btn {
+      width: 100%;
+      background: #4f46e5;
+      color: white;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .save-btn:active { background: #4338ca; }
+    .saved-message { text-align: center; margin-top: 12px; color: #059669; font-weight: 600; }
+    
+    /* STATISTICS */
+    .stats-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .stats-7days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .stat-mini { background: #eef2ff; padding: 10px; border-radius: 8px; text-align: center; }
+    .stat-mini-label { font-size: 10px; color: #6b7280; }
+    .stat-mini-value { font-size: 22px; font-weight: bold; color: #4f46e5; }
+    .stat-mini.blue { background: #eff6ff; }
+    .stat-mini.blue .stat-mini-value { color: #3b82f6; }
+    .stat-mini.purple { background: #faf5ff; }
+    .stat-mini.purple .stat-mini-value { color: #8b5cf6; }
+    .stat-mini.green { background: #f0fdf4; }
+    .stat-mini.green .stat-mini-value { color: #10b981; }
+    
+    .trend-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .trend-badge.up { background: #d1fae5; color: #047857; }
+    .trend-badge.down { background: #fee2e2; color: #b91c1c; }
+    
+    .predict-box {
+      background: linear-gradient(90deg, #fef3c7, #fed7aa);
+      border-left: 4px solid #f59e0b;
+      padding: 12px; border-radius: 8px; margin-top: 12px;
+    }
+    .predict-title { font-weight: 600; margin-bottom: 8px; }
+    .predict-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .predict-item-label { font-size: 11px; color: #6b7280; }
+    .predict-item-value { font-size: 18px; font-weight: bold; }
+    
+    /* TOTAL ALL-TIME */
+    .total-card {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .total-card h2 { font-size: 16px; margin-bottom: 12px; }
+    .total-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
+    .total-value { font-size: 28px; font-weight: bold; }
+    .total-label { font-size: 11px; opacity: 0.9; }
+    
+    /* JURNAL */
+    .journal-card {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 16px; border-radius: 8px; margin-bottom: 16px;
+    }
+    .journal-card h3 { font-size: 14px; margin-bottom: 8px; }
+    .journal-text { font-family: monospace; font-size: 13px; white-space: pre-wrap; color: #374151; }
+    .copy-btn {
+      margin-top: 8px;
+      background: #f59e0b; color: white;
+      border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 12px;
+      cursor: pointer;
+    }
+    
+    /* HISTORY */
+    .history-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .history-list { max-height: 320px; overflow-y: auto; }
+    .history-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; background: #f9fafb; border-radius: 8px; margin-bottom: 6px;
+    }
+    .history-date { font-size: 13px; font-weight: 500; color: #374151; }
+    .history-stats { display: flex; gap: 10px; font-size: 13px; align-items: center; }
+    .history-score { background: #e0e7ff; color: #4f46e5; padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+    
+    /* RESET */
+    .reset-btn {
+      width: 100%;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 Steaua Nordului</h1>
+      <p>Progres ponderat spre CEO</p>
+      <div class="date" id="dateDisplay"></div>
+    </div>
+
+    <!-- SCOR PRINCIPAL -->
+    <div class="score-card" id="scoreCard">
+      <div class="score-header">
+        <div>
+          <div class="score-label">Scor Ponderat Azi</div>
+          <div class="score-value" id="scoreValue">0.0</div>
+          <div class="score-target">din 13 (target zilnic)</div>
+        </div>
+        <div class="score-emoji" id="scoreEmoji">💪</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="score-footer">
+        <span class="level-text" id="levelText">ÎNCEPUT</span>
+        <span id="progressPct">0% din target</span>
+      </div>
+    </div>
+
+    <!-- STREAK & BALANCE -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">🔥 Streak Curent</div>
+        <div class="stat-value" id="streakValue">0</div>
+        <div class="stat-sub">zile consecutive</div>
+        <div class="stat-extra" id="bestStreak">Record: 0 zile</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label purple">🎯 Balanță</div>
+        <div class="stat-value" id="balanceValue">0%</div>
+        <div class="stat-sub">aplicare/citire</div>
+        <div class="stat-extra">Cât aplici din ce citești</div>
+      </div>
+    </div>
+
+    <!-- METRICI -->
+    <div class="metrics-card">
+      <div class="section-title">📊 Metrici Detaliate</div>
+
+      <!-- PAGINI -->
+      <div class="metric">
+        <div class="metric-header">
+          <span class="metric-name">📚 Pagini Citite</span>
+          <span class="metric-info">x0.5 pct · target: 10</span>
+        </div>
+        <div class="metric-control blue">
+          <button class="btn-circle blue" onclick="updateMetric('paginiCitite', -1)">−</button>
+          <div class="metric-value">
+            <div class="metric-num blue" id="paginiCitite">0</div>
+            <div class="metric-progress"><div class="metric-progress-fill blue" id="paginiCititeBar" style="width:0%"></div></div>
+            <div class="metric-detail" id="paginiCititeDetail">0% · 0.0 pct</div>
+          </div>
+          <button class="btn-circle blue" onclick="updateMetric('paginiCitite', 1)">+</button>
+        </div>
+      </div>
+
+      <!-- SKILLURI -->
+      <div class="metric">
+        <div class="metric-header">
+          <span class="metric-name">⚡ Skill-uri Noi</span>
+          <span class="metric-info">x2 pct · target: 2</span>
+        </div>
+        <div class="metric-control purple">
+          <button class="btn-circle purple" onclick="updateMetric('skilluriNoi', -1)">−</button>
+          <div class="metric-value">
+            <div class="metric-num purple" id="skilluriNoi">0</div>
+            <div class="metric-progress"><div class="metric-progress-fill purple" id="skilluriNoiBar" style="width:0%"></div></div>
+            <div class="metric-detail" id="skilluriNoiDetail">0% · 0.0 pct</div>
+          </div>
+          <button class="btn-circle purple" onclick="updateMetric('skilluriNoi', 1)">+</button>
+        </div>
+      </div>
+
+      <!-- IDEI -->
+      <div class="metric">
+        <div class="metric-header">
+          <span class="metric-name">💡 Idei Aplicate</span>
+          <span class="metric-info">x4 pct · target: 1</span>
+        </div>
+        <div class="metric-control green">
+          <button class="btn-circle green" onclick="updateMetric('ideiAplicate', -1)">−</button>
+          <div class="metric-value">
+            <div class="metric-num green" id="ideiAplicate">0</div>
+            <div class="metric-progress"><div class="metric-progress-fill green" id="ideiAplicateBar" style="width:0%"></div></div>
+            <div class="metric-detail" id="ideiAplicateDetail">0% · 0.0 pct</div>
+          </div>
+          <button class="btn-circle green" onclick="updateMetric('ideiAplicate', 1)">+</button>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveData()">💾 Salvează Datele Zilei</button>
+      <div class="saved-message" id="savedMsg"></div>
+    </div>
+
+    <!-- STATISTICI 7 ZILE -->
+    <div class="stats-card" id="statsCard" style="display:none">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+        <div class="section-title" style="margin:0">📈 Statistici 7 Zile</div>
+        <div id="trendBadge"></div>
+      </div>
+      <div class="stats-7days">
+        <div class="stat-mini">
+          <div class="stat-mini-label">Medie Scor</div>
+          <div class="stat-mini-value" id="avgScore">0</div>
+        </div>
+        <div class="stat-mini blue">
+          <div class="stat-mini-label">Medie 📚</div>
+          <div class="stat-mini-value" id="avgPagini">0</div>
+        </div>
+        <div class="stat-mini purple">
+          <div class="stat-mini-label">Medie ⚡</div>
+          <div class="stat-mini-value" id="avgSkilluri">0</div>
+        </div>
+        <div class="stat-mini green">
+          <div class="stat-mini-label">Medie 💡</div>
+          <div class="stat-mini-value" id="avgIdei">0</div>
+        </div>
+      </div>
+      <div class="predict-box">
+        <div class="predict-title">🏆 Predicție 30 Zile (la ritmul actual)</div>
+        <div class="predict-grid">
+          <div>
+            <div class="predict-item-label">📚 Pagini</div>
+            <div class="predict-item-value" style="color:#3b82f6" id="pred30Pagini">0</div>
+          </div>
+          <div>
+            <div class="predict-item-label">⚡ Skill-uri</div>
+            <div class="predict-item-value" style="color:#8b5cf6" id="pred30Skilluri">0</div>
+          </div>
+          <div>
+            <div class="predict-item-label">💡 Idei</div>
+            <div class="predict-item-value" style="color:#10b981" id="pred30Idei">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOTAL ALL-TIME -->
+    <div class="total-card" id="totalCard" style="display:none">
+      <h2>🏆 Total în <span id="totalDays">0</span> zile</h2>
+      <div class="total-grid">
+        <div>
+          <div class="total-value" id="totalPagini">0</div>
+          <div class="total-label">Pagini</div>
+        </div>
+        <div>
+          <div class="total-value" id="totalSkilluri">0</div>
+          <div class="total-label">Skill-uri</div>
+        </div>
+        <div>
+          <div class="total-value" id="totalIdei">0</div>
+          <div class="total-label">Idei</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JURNAL -->
+    <div class="journal-card">
+      <h3>📔 Pentru jurnal:</h3>
+      <div class="journal-text" id="journalText"></div>
+      <button class="copy-btn" onclick="copyJournal()">📋 Copiază</button>
+    </div>
+
+    <!-- ISTORIC -->
+    <div class="history-card" id="historyCard" style="display:none">
+      <div class="section-title">📅 Ultimele Înregistrări</div>
+      <div class="history-list" id="historyList"></div>
+      <button class="reset-btn" onclick="resetData()">🗑️ Șterge toate datele</button>
+    </div>
+  </div>
+
+  <script>
+    // CONFIGURĂRI
+    const WEIGHTS = { paginiCitite: 0.5, skilluriNoi: 2, ideiAplicate: 4 };
+    const TARGETS = { paginiCitite: 10, skilluriNoi: 2, ideiAplicate: 1 };
+    const MAX_SCORE = 13; // 10*0.5 + 2*2 + 1*4
+
+    // STATE
+    let metrics = { paginiCitite: 0, skilluriNoi: 0, ideiAplicate: 0 };
+    let history = [];
+    const today = new Date().toISOString().split('T')[0];
+
+    // LOAD DATA
+    function loadData() {
+      const savedToday = localStorage.getItem(`nordstar_${today}`);
+      if (savedToday) metrics = JSON.parse(savedToday);
+      
+      const savedHistory = localStorage.getItem('nordstar_history');
+      if (savedHistory) history = JSON.parse(savedHistory);
+      
+      // Set date
+      const date = new Date();
+      document.getElementById('dateDisplay').textContent = 
+        '📅 ' + date.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
+      
+      render();
+    }
+
+    // UPDATE METRIC
+    function updateMetric(key, delta) {
+      metrics[key] = Math.max(0, metrics[key] + delta);
+      render();
+    }
+
+    // CALCULATIONS
+    function calcScore() {
+      return metrics.paginiCitite * WEIGHTS.paginiCitite +
+             metrics.skilluriNoi * WEIGHTS.skilluriNoi +
+             metrics.ideiAplicate * WEIGHTS.ideiAplicate;
+    }
+
+    function getLevel(score) {
+      if (score >= MAX_SCORE) return { emoji: '🔥', text: 'CEO MODE', class: 'level-5' };
+      if (score >= MAX_SCORE * 0.75) return { emoji: '⭐', text: 'EXCELENT', class: 'level-4' };
+      if (score >= MAX_SCORE * 0.5) return { emoji: '✅', text: 'BUN', class: 'level-3' };
+      if (score >= MAX_SCORE * 0.25) return { emoji: '👍', text: 'OK', class: 'level-2' };
+      return { emoji: '💪', text: 'ÎNCEPUT', class: 'level-1' };
+    }
+
+    function calcStreak() {
+      let s = 0;
+      for (let e of history) {
+        if (e.scoreReal >= MAX_SCORE * 0.5) s++;
+        else break;
+      }
+      return s;
+    }
+
+    function calcBestStreak() {
+      let best = 0, cur = 0;
+      for (let e of [...history].reverse()) {
+        if (e.scoreReal >= MAX_SCORE * 0.5) { cur++; if (cur > best) best = cur; }
+        else cur = 0;
+      }
+      return best;
+    }
+
+    function calcBalance() {
+      if (metrics.paginiCitite === 0) return 0;
+      return Math.min(100, (metrics.ideiAplicate * 100) / metrics.paginiCitite).toFixed(0);
+    }
+
+    function calcTrend() {
+      if (history.length < 6) return null;
+      const r3 = history.slice(0, 3).reduce((s, e) => s + e.scoreReal, 0) / 3;
+      const p3 = history.slice(3, 6).reduce((s, e) => s + e.scoreReal, 0) / 3;
+      if (p3 === 0) return null;
+      const diff = ((r3 - p3) / p3) * 100;
+      return { dir: diff > 5 ? 'up' : diff < -5 ? 'down' : 'neutral', diff: diff.toFixed(1) };
+    }
+
+    // RENDER
+    function render() {
+      const score = calcScore();
+      const pct = Math.min(100, (score / MAX_SCORE) * 100);
+      const level = getLevel(score);
+
+      // SCOR
+      document.getElementById('scoreValue').textContent = score.toFixed(1);
+      document.getElementById('scoreEmoji').textContent = level.emoji;
+      document.getElementById('levelText').textContent = level.text;
+      document.getElementById('progressPct').textContent = pct.toFixed(0) + '% din target';
+      document.getElementById('progressFill').style.width = pct + '%';
+      
+      const scoreCard = document.getElementById('scoreCard');
+      scoreCard.className = 'score-card ' + level.class;
+
+      // STREAK & BALANCE
+      document.getElementById('streakValue').textContent = calcStreak();
+      document.getElementById('bestStreak').textContent = 'Record: ' + calcBestStreak() + ' zile';
+      document.getElementById('balanceValue').textContent = calcBalance() + '%';
+
+      // METRICI
+      ['paginiCitite', 'skilluriNoi', 'ideiAplicate'].forEach(key => {
+        const val = metrics[key];
+        const target = TARGETS[key];
+        const weight = WEIGHTS[key];
+        const pctMetric = Math.min(100, (val / target) * 100);
+        const contrib = (val * weight).toFixed(1);
+        
+        document.getElementById(key).textContent = val;
+        document.getElementById(key + 'Bar').style.width = pctMetric + '%';
+        document.getElementById(key + 'Detail').textContent = 
+          pctMetric.toFixed(0) + '% · ' + contrib + ' pct';
+      });
+
+      // STATISTICI 7 ZILE
+      const last7 = history.slice(0, 7);
+      if (last7.length > 0) {
+        document.getElementById('statsCard').style.display = 'block';
+        const avgScore = (last7.reduce((s, e) => s + e.scoreReal, 0) / last7.length).toFixed(1);
+        const avgPag = (last7.reduce((s, e) => s + e.paginiCitite, 0) / last7.length).toFixed(1);
+        const avgSk = (last7.reduce((s, e) => s + e.skilluriNoi, 0) / last7.length).toFixed(1);
+        const avgId = (last7.reduce((s, e) => s + e.ideiAplicate, 0) / last7.length).toFixed(1);
+        
+        document.getElementById('avgScore').textContent = avgScore;
+        document.getElementById('avgPagini').textContent = avgPag;
+        document.getElementById('avgSkilluri').textContent = avgSk;
+        document.getElementById('avgIdei').textContent = avgId;
+        
+        document.getElementById('pred30Pagini').textContent = Math.round(avgPag * 30);
+        document.getElementById('pred30Skilluri').textContent = Math.round(avgSk * 30);
+        document.getElementById('pred30Idei').textContent = Math.round(avgId * 30);
+
+        // TENDINȚĂ
+        const trend = calcTrend();
+        const trendEl = document.getElementById('trendBadge');
+        if (trend && trend.dir !== 'neutral') {
+          trendEl.innerHTML = `<span class="trend-badge ${trend.dir}">${trend.dir === 'up' ? '📈' : '📉'} ${trend.diff}%</span>`;
+        } else {
+          trendEl.innerHTML = '';
+        }
+      }
+
+      // TOTAL ALL-TIME
+      if (history.length > 0) {
+        document.getElementById('totalCard').style.display = 'block';
+        const total = history.reduce((acc, e) => ({
+          p: acc.p + e.paginiCitite,
+          s: acc.s + e.skilluriNoi,
+          i: acc.i + e.ideiAplicate
+        }), { p: 0, s: 0, i: 0 });
+        document.getElementById('totalDays').textContent = history.length;
+        document.getElementById('totalPagini').textContent = total.p;
+        document.getElementById('totalSkilluri').textContent = total.s;
+        document.getElementById('totalIdei').textContent = total.i;
+      }
+
+      // JURNAL TEXT
+      document.getElementById('journalText').textContent = 
+        `Scor: ${score.toFixed(1)}/${MAX_SCORE} (${pct.toFixed(0)}%)\n` +
+        `📚 ${metrics.paginiCitite} pag | ⚡ ${metrics.skilluriNoi} sk | 💡 ${metrics.ideiAplicate} idei\n` +
+        `Streak: ${calcStreak()} zile · Nivel: ${level.text}`;
+
+      // ISTORIC
+      if (history.length > 0) {
+        document.getElementById('historyCard').style.display = 'block';
+        const html = history.slice(0, 14).map(e => `
+          <div class="history-item">
+            <span class="history-date">${new Date(e.data).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })}</span>
+            <div class="history-stats">
+              <span style="color:#3b82f6">📚${e.paginiCitite}</span>
+              <span style="color:#8b5cf6">⚡${e.skilluriNoi}</span>
+              <span style="color:#10b981">💡${e.ideiAplicate}</span>
+              <span class="history-score">${(e.scoreReal || 0).toFixed(1)}</span>
+            </div>
+          </div>
+        `).join('');
+        document.getElementById('historyList').innerHTML = html;
+      }
+    }
+
+    // SAVE
+    function saveData() {
+      const score = calcScore();
+      const pct = (score / MAX_SCORE) * 100;
+      
+      localStorage.setItem(`nordstar_${today}`, JSON.stringify(metrics));
+      
+      const entry = {
+        data: today,
+        ...metrics,
+        scoreReal: score,
+        progressPct: pct.toFixed(0)
+      };
+      
+      history = history.filter(e => e.data !== today);
+      history.unshift(entry);
+      history = history.slice(0, 90);
+      
+      localStorage.setItem('nordstar_history', JSON.stringify(history));
+      
+      document.getElementById('savedMsg').textContent = '✅ Salvat cu succes!';
+      setTimeout(() => document.getElementById('savedMsg').textContent = '', 2000);
+      
+      render();
+    }
+
+    // COPY JURNAL
+    function copyJournal() {
+      const text = document.getElementById('journalText').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('✅ Copiat! Lipește în jurnal.');
+      }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('✅ Copiat!');
+      });
+    }
+
+    // RESET
+    function resetData() {
+      if (confirm('Sigur vrei să ștergi TOATE datele? Această acțiune nu poate fi anulată.')) {
+        localStorage.clear();
+        history = [];
+        metrics = { paginiCitite: 0, skilluriNoi: 0, ideiAplicate: 0 };
+        render();
+        alert('🗑️ Toate datele au fost șterse.');
+      }
+    }
+
+    // INIT
+    loadData();
+    
+    // AUTO-SAVE la fiecare 30 secunde
+    setInterval(() => {
+      if (metrics.paginiCitite > 0 || metrics.skilluriNoi > 0 || metrics.ideiAplicate > 0) {
+        localStorage.setItem(`nordstar_${today}`, JSON.stringify(metrics));
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
