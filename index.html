@@ -45,6 +45,7 @@
     .input-group.phone { background: #fee2e2; }
     .input-group.secret { background: #ede9fe; }
     .input-group.learning { background: #dbeafe; }
+    .input-group.daytype { background: #d1fae5; border: 2px solid #10b981; }
     .input-label { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #374151; font-size: 14px; margin-bottom: 8px; }
     .input-weight { font-size: 11px; color: white; background: #6366f1; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
     .input-target { font-size: 11px; color: #6b7280; margin-bottom: 6px; }
@@ -53,6 +54,23 @@
       font-size: 16px; background: white; font-weight: 600; color: #1f2937;
     }
     input:focus { outline: none; border-color: #6366f1; }
+    
+    /* DAY TYPE SWITCH */
+    .daytype-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .daytype-btn {
+      padding: 14px 6px; border: 2px solid #e5e7eb; border-radius: 8px;
+      background: white; font-size: 13px; font-weight: 600; cursor: pointer;
+      color: #6b7280; text-align: center; line-height: 1.3;
+    }
+    .daytype-btn .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+    .daytype-btn .label { font-size: 12px; font-weight: 700; display: block; }
+    .daytype-btn .time { font-size: 10px; color: #9ca3af; display: block; margin-top: 2px; }
+    .daytype-btn.active {
+      background: #10b981; border-color: #059669; color: white;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+    .daytype-btn.active .time { color: rgba(255,255,255,0.9); }
+    
     .yesno-buttons { display: flex; gap: 8px; }
     .yesno-btn {
       flex: 1; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px;
@@ -77,7 +95,7 @@
     .history-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .history-list { max-height: 320px; overflow-y: auto; }
     .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f9fafb; border-radius: 8px; margin-bottom: 6px; }
-    .history-date { font-size: 13px; font-weight: 500; color: #374151; }
+    .history-date { font-size: 13px; font-weight: 500; color: #374151; display: flex; align-items: center; gap: 6px; }
     .history-grade { font-weight: 800; font-size: 16px; padding: 6px 12px; border-radius: 8px; color: white; }
     .journal-card { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
     .journal-card h3 { font-size: 14px; margin-bottom: 8px; }
@@ -96,6 +114,7 @@
       <p>Calculator de performanță spre CEO</p>
       <div class="date" id="dateDisplay"></div>
     </div>
+    
     <div class="grade-card level-1" id="gradeCard">
       <div class="grade-label">Nota Ta de Azi</div>
       <div class="grade-value" id="gradeValue">0.00</div>
@@ -103,26 +122,56 @@
       <div class="grade-emoji" id="gradeEmoji">📝</div>
       <div class="grade-text" id="gradeText">Completează datele</div>
     </div>
+    
     <div class="inputs-card">
       <div class="section-title">✏️ Introdu datele zilei</div>
+
+      <!-- TIP ZI -->
+      <div class="input-group daytype">
+        <div class="input-label">
+          📋 Tipul zilei (alege)
+        </div>
+        <div class="input-target">Target-ul de trezire se ajustează automat</div>
+        <div class="daytype-switch">
+          <button class="daytype-btn" id="dayLucru" onclick="setDayType('lucru')">
+            <span class="emoji">💼</span>
+            <span class="label">Lucru</span>
+            <span class="time">target: 06:45</span>
+          </button>
+          <button class="daytype-btn" id="dayScoala" onclick="setDayType('scoala')">
+            <span class="emoji">🏫</span>
+            <span class="label">Școală</span>
+            <span class="time">target: 06:00</span>
+          </button>
+          <button class="daytype-btn" id="dayLiber" onclick="setDayType('liber')">
+            <span class="emoji">🏠</span>
+            <span class="label">Acasă</span>
+            <span class="time">target: 08:00</span>
+          </button>
+        </div>
+      </div>
+
       <div class="input-group disc">
         <div class="input-label">🌅 Ora la care m-am trezit<span class="input-weight">15%</span></div>
-        <div class="input-target">Target: 06:00 (zile lucrătoare) · ±15min = maxim</div>
+        <div class="input-target" id="trezireTarget">Selectează tipul zilei pentru target</div>
         <input type="time" id="oraTrezire" onchange="render()">
         <div class="input-feedback" id="oraTrezireFeedback"></div>
       </div>
+      
       <div class="input-group disc">
         <div class="input-label">🛏️ Ora la care m-am culcat<span class="input-weight">15%</span></div>
         <div class="input-target">Target: 22:30 · ±15min = maxim</div>
         <input type="time" id="oraCulcare" onchange="render()">
         <div class="input-feedback" id="oraCulcareFeedback"></div>
       </div>
+      
       <div class="input-group phone">
         <div class="input-label">📵 Minute pe telefon (social media)<span class="input-weight">20%</span></div>
         <div class="input-target">Target: sub 60 min · 0 min = perfect</div>
         <input type="number" id="minutePhone" placeholder="ex: 45" min="0" max="1440" oninput="render()">
         <div class="input-feedback" id="phoneFeedback"></div>
       </div>
+      
       <div class="input-group secret">
         <div class="input-label">🔒 Obiceiul secret evitat azi?<span class="input-weight">15%</span></div>
         <div class="input-target">Dacă l-ai evitat azi = 10/10</div>
@@ -132,31 +181,37 @@
         </div>
         <div class="input-feedback" id="secretFeedback"></div>
       </div>
+      
       <div class="input-group learning">
         <div class="input-label">💡 Idei aplicate din cărți<span class="input-weight">15%</span></div>
         <div class="input-target">Target: 1+ idee = maxim</div>
         <input type="number" id="ideiAplicate" placeholder="ex: 1" min="0" max="20" oninput="render()">
         <div class="input-feedback" id="ideiFeedback"></div>
       </div>
+      
       <div class="input-group learning">
         <div class="input-label">📚 Pagini citite<span class="input-weight">10%</span></div>
         <div class="input-target">Target: 10 pagini = maxim</div>
         <input type="number" id="paginiCitite" placeholder="ex: 10" min="0" max="500" oninput="render()">
         <div class="input-feedback" id="paginiFeedback"></div>
       </div>
+      
       <div class="input-group learning">
         <div class="input-label">⚡ Skill-uri/concepte noi învățate<span class="input-weight">10%</span></div>
         <div class="input-target">Target: 2 skill-uri = maxim</div>
         <input type="number" id="skilluri" placeholder="ex: 2" min="0" max="20" oninput="render()">
         <div class="input-feedback" id="skilluriFeedback"></div>
       </div>
+      
       <button class="save-btn" onclick="saveData()">💾 Salvează Nota Zilei</button>
       <div class="saved-message" id="savedMsg"></div>
     </div>
+    
     <div class="breakdown-card">
       <div class="section-title">📊 Cum se calculează nota:</div>
       <div id="breakdownList"></div>
     </div>
+    
     <div class="stats-grid" id="statsGrid" style="display:none">
       <div class="stat-card">
         <div class="stat-label">📈 Medie 7 zile</div>
@@ -169,11 +224,13 @@
         <div class="stat-sub" id="bestGradeDate">—</div>
       </div>
     </div>
+    
     <div class="journal-card">
       <h3>📔 Pentru jurnal:</h3>
       <div class="journal-text" id="journalText">Completează datele pentru a vedea rezumatul</div>
       <button class="copy-btn" onclick="copyJournal()">📋 Copiază</button>
     </div>
+    
     <div class="history-card" id="historyCard" style="display:none">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
         <div class="section-title" style="margin:0">📅 Ultimele Note</div>
@@ -183,21 +240,48 @@
       <button class="reset-btn" onclick="resetData()">🗑️ Șterge toate datele</button>
     </div>
   </div>
+  
   <script>
     const WEIGHTS = { oraTrezire: 0.15, oraCulcare: 0.15, phone: 0.20, secret: 0.15, idei: 0.15, pagini: 0.10, skilluri: 0.10 };
-    const TARGET_TREZIRE = '06:00';
+    
+    // TARGET-URI DIFERITE PE TIP DE ZI
+    const TARGETS_TREZIRE = {
+      lucru: '06:45',     // vacanță, lucru - plec la 7:30
+      scoala: '06:00',    // școală - plec la 7:00
+      liber: '08:00'      // acasă - mai relaxat
+    };
+    
     const TARGET_CULCARE = '22:30';
     let history = [];
     let secretEvitat = null;
+    let dayType = null; // 'lucru', 'scoala', 'liber'
     const today = new Date().toISOString().split('T')[0];
 
     function timeToMin(t) { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; }
 
+    function setDayType(type) {
+      dayType = type;
+      ['Lucru', 'Scoala', 'Liber'].forEach(t => {
+        document.getElementById('day' + t).classList.remove('active');
+      });
+      const map = { lucru: 'Lucru', scoala: 'Scoala', liber: 'Liber' };
+      document.getElementById('day' + map[type]).classList.add('active');
+      
+      // Update target text
+      const targets = { lucru: '06:45 (Lucru/Vacanță)', scoala: '06:00 (Școală)', liber: '08:00 (Acasă)' };
+      document.getElementById('trezireTarget').textContent = `Target: ${targets[type]} · ±15min = maxim`;
+      
+      render();
+    }
+
     function scoreTrezire(t) {
       if (!t) return { score: 0, msg: '' };
+      if (!dayType) return { score: 0, msg: '⚠️ Alege tipul zilei mai întâi!' };
+      
       const min = timeToMin(t);
-      const target = timeToMin(TARGET_TREZIRE);
+      const target = timeToMin(TARGETS_TREZIRE[dayType]);
       const diff = min - target;
+      
       if (diff <= 0 && diff >= -30) return { score: 10, msg: `✅ Excelent! La target sau mai devreme` };
       if (diff < -30) return { score: 9, msg: `⭐ Foarte devreme (${Math.abs(diff)} min mai devreme)` };
       if (diff <= 15) return { score: 9, msg: `✅ Foarte aproape (+${diff} min)` };
@@ -285,6 +369,10 @@
       return { emoji: '💪', text: 'POȚI MAI MULT', class: 'level-1' };
     }
 
+    function getDayTypeEmoji(type) {
+      return { lucru: '💼', scoala: '🏫', liber: '🏠' }[type] || '';
+    }
+
     function render() {
       const oraTrez = document.getElementById('oraTrezire').value;
       const oraCulc = document.getElementById('oraCulcare').value;
@@ -342,8 +430,10 @@
       }).join('');
       document.getElementById('breakdownList').innerHTML = breakdownHTML;
 
+      const dayLabel = dayType ? `${getDayTypeEmoji(dayType)} ${dayType.toUpperCase()}` : '—';
       document.getElementById('journalText').textContent =
         `📊 NOTA: ${grade}/10.00 ${level.emoji}\n` +
+        `📋 Tip zi: ${dayLabel}\n` +
         `🌅 Trezire: ${oraTrez || '—'} | 🛏️ Culcare: ${oraCulc || '—'}\n` +
         `📵 Telefon: ${phone || '0'} min\n` +
         `🔒 Secret: ${secretEvitat === true ? 'EVITAT ✅' : secretEvitat === false ? 'CEDAT ❌' : '—'}\n` +
@@ -374,7 +464,8 @@
         const html = history.slice(0, 14).map(e => {
           const lvl = getFinalLevel(e.grade);
           const colors = {'level-1':'#71717a','level-3':'#6b7280','level-5':'#3b82f6','level-7':'#10b981','level-8':'#f59e0b','level-9':'#ef4444','level-10':'#fbbf24'};
-          return `<div class="history-item"><span class="history-date">${new Date(e.data).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })}</span><span class="history-grade" style="background:${colors[lvl.class]}">${e.grade.toFixed(2)} ${lvl.emoji}</span></div>`;
+          const typeEmoji = e.dayType ? getDayTypeEmoji(e.dayType) : '';
+          return `<div class="history-item"><span class="history-date">${typeEmoji} ${new Date(e.data).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })}</span><span class="history-grade" style="background:${colors[lvl.class]}">${e.grade.toFixed(2)} ${lvl.emoji}</span></div>`;
         }).join('');
         document.getElementById('historyList').innerHTML = html;
       }
@@ -398,7 +489,7 @@
 
       const grade = sTrez.score*WEIGHTS.oraTrezire + sCulc.score*WEIGHTS.oraCulcare + sPhone.score*WEIGHTS.phone + sSecret.score*WEIGHTS.secret + sPag.score*WEIGHTS.pagini + sSkill.score*WEIGHTS.skilluri + sIdei.score*WEIGHTS.idei;
 
-      const entry = { data: today, oraTrez, oraCulc, phone: parseInt(phone), pagini: parseInt(pagini), skilluri: parseInt(skilluri), idei: parseInt(idei), secretEvitat, grade };
+      const entry = { data: today, dayType, oraTrez, oraCulc, phone: parseInt(phone), pagini: parseInt(pagini), skilluri: parseInt(skilluri), idei: parseInt(idei), secretEvitat, grade };
       localStorage.setItem(`nota_${today}`, JSON.stringify(entry));
       history = history.filter(e => e.data !== today);
       history.unshift(entry);
@@ -420,6 +511,7 @@
         document.getElementById('skilluri').value = e.skilluri || '';
         document.getElementById('ideiAplicate').value = e.idei || '';
         if (e.secretEvitat !== null && e.secretEvitat !== undefined) setSecret(e.secretEvitat);
+        if (e.dayType) setDayType(e.dayType);
       }
       const hist = localStorage.getItem('nota_history');
       if (hist) history = JSON.parse(hist);
